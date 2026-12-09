@@ -84,7 +84,7 @@ iframe{flex:1;border:0;width:100%;background:#fff}
 <body class="view-code">
 <header>
   <h1>Emicode</h1>
-  <input id="title" value="Untitled pen" aria-label="Pen title">
+  <input id="title" value="Untitled" aria-label="Pen title">
   <label class="auto"><input type="checkbox" id="auto" checked style="width:auto"> Auto-run</label>
   <div class="sp"></div>
   <select id="layout" aria-label="Layout"><option value="top">Editors on top</option><option value="left">Editors on left</option><option value="right">Editors on right</option></select>
@@ -115,9 +115,9 @@ iframe{flex:1;border:0;width:100%;background:#fff}
   var $=function(s){return document.querySelector(s)};
   var ids=['html','css','js'];
   var defaults={
-    html:'<main class="card">\n  <h1>Hello, Pen!</h1>\n  <p>Edit the HTML, CSS and JS to see changes live.</p>\n  <button id="btn">Clicked 0 times</button>\n</main>',
-    css:'body{\n  margin:0;\n  min-height:100vh;\n  display:grid;\n  place-items:center;\n  font-family:system-ui,sans-serif;\n  background:#eef2ff;\n}\n.card{\n  background:#fff;\n  padding:2rem 2.5rem;\n  border-radius:14px;\n  box-shadow:0 6px 24px rgba(40,50,120,.15);\n  text-align:center;\n}\nbutton{\n  padding:.6rem 1.2rem;\n  border:0;\n  border-radius:8px;\n  background:#2f6df6;\n  color:#fff;\n  font-size:1rem;\n  cursor:pointer;\n}',
-    js:'let n = 0;\nconst btn = document.getElementById("btn");\nbtn.addEventListener("click", () => {\n  n++;\n  btn.textContent = `Clicked ${n} time${n === 1 ? "" : "s"}`;\n  console.log("count:", n);\n});'
+    html:'<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Document</title>\n</head>\n<body>\n  <h1>Hello World!</h1>\n</body>\n</html>',
+    css:'',
+    js:''
   };
   var els={};ids.forEach(function(i){els[i]=$('#'+i);els[i].value=defaults[i]});
 
@@ -150,6 +150,12 @@ iframe{flex:1;border:0;width:100%;background:#fff}
     '["log","warn","error","info"].forEach(function(k){var o=console[k];console[k]=function(){s(k,arguments);o.apply(console,arguments)}});'+
     'window.addEventListener("error",function(e){s("error",[e.message+(e.lineno?" (line "+e.lineno+")":"")])})})()<\/script>';
   function build(){
+    var h=els.html.value;
+    if(/<html[\s>]/i.test(h)&&/<head[^>]*>/i.test(h)){
+      var sj='<script>'+els.js.value.replace(/<\/script/gi,'<\\/script')+'<\/script>';
+      h=h.replace(/<head[^>]*>/i,function(m){return m+bridge+'<style>'+els.css.value+'</style>'});
+      return /<\/body>/i.test(h)?h.replace(/<\/body>/i,function(m){return sj+m}):h+sj;
+    }
     return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+bridge+'<style>'+els.css.value+'</style></head><body>'+els.html.value+'<script>'+els.js.value.replace(/<\/script/gi,'<\\/script')+'<\/script></body></html>';
   }
   function run(){cons.innerHTML='';frame.srcdoc=build()}
